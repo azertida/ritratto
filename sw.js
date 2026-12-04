@@ -1,5 +1,5 @@
-// Incrémente CACHE_NAME à chaque mise en ligne pour forcer la mise à jour
-const CACHE_NAME = 'ritratto-v3';
+// Incrémente CACHE_NAME à chaque mise en ligne
+const CACHE_NAME = 'ritratto-v4';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -15,9 +15,17 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Seuls les fichiers de l'appli sont mis en cache ; YouTube passe toujours par le réseau
+// Réseau d'abord (toujours la dernière version), cache seulement hors connexion.
+// YouTube et les autres sites ne passent jamais par ici.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  e.respondWith(
+    fetch(e.request, { cache: 'no-cache' })
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
+  );
 });
