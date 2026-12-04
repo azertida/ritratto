@@ -1,5 +1,5 @@
 // Incrémente CACHE_NAME à chaque mise en ligne pour forcer la mise à jour
-const CACHE_NAME = 'ritratto-v1';
+const CACHE_NAME = 'ritratto-v2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
